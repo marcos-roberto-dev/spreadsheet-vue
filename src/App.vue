@@ -85,7 +85,12 @@ const spreadsheetConfig: ValidationConfig = {
         },
       ]
     },
-
+    {
+      key: "automatic",
+      type: 'checkbox',
+      title: 'Automatic',
+      width: '100px'
+    },
   ],
 
   // Shared rules applied to multiple columns
@@ -134,10 +139,16 @@ const handleSubmit = () => {
 
   if (currentErrors.length === 0) {
     alert('✅ No errors! Data is valid and ready to submit.');
-    console.log('Submitting data...', spreadsheetRef.value.getData());
+    console.log('Submitting data (array format)...', spreadsheetRef.value.getData());
+    console.log('Submitting data (object format)...', spreadsheetRef.value.getDataAsObjects());
   } else {
     console.table(currentErrors);
   }
+};
+
+const handleExport = () => {
+  if (!spreadsheetRef.value) return;
+  spreadsheetRef.value.exportToCSV('data-export.csv');
 };
 
 // ==================== I18N DICTIONARY (OPTIONAL) ====================
@@ -201,19 +212,26 @@ const i18nDictionary: Record<string, string> = {
   <div class="app-container">
     <div class="header">
       <h1>CSpreadSheet</h1>
-      <button @click="handleSubmit" class="submit-button">
-        Submit Data
-      </button>
+      <div class="button-group">
+        <button @click="handleExport" class="export-button">
+          Export CSV
+        </button>
+        <button @click="handleSubmit" class="submit-button">
+          Submit Data
+        </button>
+      </div>
     </div>
 
     <CSpreadSheet ref="spreadsheetRef" :config="spreadsheetConfig" :dictionary="i18nDictionary" csv="/demo.csv"
-      :search="true" :auto-validate="true" />
+      :search="true" :auto-validate="true" :full-width="true" />
   </div>
 </template>
 
 <style scoped>
 .app-container {
   padding: 20px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .header {
@@ -227,6 +245,31 @@ const i18nDictionary: Record<string, string> = {
   margin: 0;
   font-size: 24px;
   color: #333;
+}
+
+.button-group {
+  display: flex;
+  gap: 12px;
+}
+
+.export-button {
+  padding: 12px 24px;
+  background-color: #2196F3;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.export-button:hover {
+  background-color: #1976D2;
+}
+
+.export-button:active {
+  background-color: #0d47a1;
 }
 
 .submit-button {

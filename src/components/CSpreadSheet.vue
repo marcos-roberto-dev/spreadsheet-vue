@@ -40,6 +40,7 @@ import "jspreadsheet-ce/dist/jspreadsheet.css";
  * @property autoValidate - Enable automatic validation on spreadsheet events (default: true). Set to false for manual validation only.
  * @property autoSnapshot - Automatically save snapshot on mount for diff tracking (default: true). Set to false to manually control when to save snapshots.
  * @property dictionary - Optional i18n dictionary for jspreadsheet translations
+ * @property fullWidth - Make spreadsheet occupy 100% width (default: false)
  */
 interface Props {
   config: ValidationConfig;
@@ -52,6 +53,7 @@ interface Props {
   autoValidate?: boolean;
   autoSnapshot?: boolean;
   dictionary?: Record<string, string>;
+  fullWidth?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -61,12 +63,13 @@ const props = withDefaults(defineProps<Props>(), {
   loadingSpin: false,
   autoValidate: true,
   autoSnapshot: true,
+  fullWidth: false,
 });
 
 const spreadsheet = ref<any>(null);
 
 // Setup validation
-const { validate, createEventHandlers, getErrors, hasErrors, getTotalErrorRows, getData } = useSpreadsheetValidation(
+const { validate, createEventHandlers, getErrors, hasErrors, getTotalErrorRows, getData, getDataAsObjects, exportToCSV } = useSpreadsheetValidation(
   spreadsheet,
   props.config,
   props.autoValidate
@@ -130,14 +133,36 @@ defineExpose({
   validate,
   getTotalErrorRows,
   getData,
+  getDataAsObjects,
+  exportToCSV,
 });
 </script>
 
 <template>
-  <Spreadsheet ref="spreadsheet" v-bind="eventHandlers">
-    <Worksheet :csv="csv" :data="data" :columns="config.columns" :minSpareRows="minSpareRows" :search="search"
-      :lazyLoading="lazyLoading" :loadingSpin="loadingSpin" />
-  </Spreadsheet>
+  <div :class="{ 'spreadsheet-full-width': fullWidth }">
+    <Spreadsheet ref="spreadsheet" v-bind="eventHandlers">
+      <Worksheet :csv="csv" :data="data" :columns="config.columns" :minSpareRows="minSpareRows" :search="search"
+        :lazyLoading="lazyLoading" :loadingSpin="loadingSpin" />
+    </Spreadsheet>
+  </div>
 </template>
 
-<style scoped></style>
+<style scoped>
+.spreadsheet-full-width {
+  width: 100%;
+}
+</style>
+
+<style>
+/* Global styles for full width spreadsheet */
+.spreadsheet-full-width .jss,
+.spreadsheet-full-width .jss_container,
+.spreadsheet-full-width .jss_content {
+  width: 100% !important;
+}
+
+.spreadsheet-full-width .jss_content table {
+  width: 100%;
+  table-layout: auto;
+}
+</style>

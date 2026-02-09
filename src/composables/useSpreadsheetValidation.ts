@@ -484,6 +484,81 @@ export const useSpreadsheetValidation = (
   }
 
   /**
+   * Gets all data from the spreadsheet as array of objects
+   * Each object has column keys as properties
+   * @returns Array of objects, where each object represents a row with key-value pairs
+   * @example
+   * // Returns: [{ id: "1", first_name: "John", email: "john@example.com", ... }, ...]
+   */
+  const getDataAsObjects = (): Record<string, any>[] => {
+    const data = getData()
+    return data.map((row) => {
+      const obj: Record<string, any> = {}
+      config.columns.forEach((col, index) => {
+        obj[col.key] = row[index]
+      })
+      return obj
+    })
+  }
+
+  /**
+   * Exports spreadsheet data as CSV file
+   * @param filename - Name of the file to download (default: 'export.csv')
+   * @param includeHeaders - Whether to include column headers as first row (default: true)
+   * @example
+   * exportToCSV('data.csv') // Downloads file with headers
+   * exportToCSV('data.csv', false) // Downloads file without headers
+   */
+  const exportToCSV = (filename: string = 'export.csv', includeHeaders: boolean = true): void => {
+    const data = getData()
+
+    // Build CSV content
+    const rows: string[] = []
+
+    // Add headers if requested
+    if (includeHeaders) {
+      const headers = config.columns.map((col) => col.key)
+      rows.push(headers.map(escapeCsvValue).join(','))
+    }
+
+    // Add data rows
+    data.forEach((row) => {
+      const csvRow = row.map(escapeCsvValue).join(',')
+      rows.push(csvRow)
+    })
+
+    const csvContent = rows.join('\n')
+
+    // Create blob and download
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+    const link = document.createElement('a')
+    const url = URL.createObjectURL(blob)
+
+    link.setAttribute('href', url)
+    link.setAttribute('download', filename)
+    link.style.visibility = 'hidden'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+  }
+
+  /**
+   * Helper to escape CSV values (handles commas, quotes, newlines)
+   */
+  const escapeCsvValue = (value: any): string => {
+    if (value === null || value === undefined) return ''
+
+    const stringValue = String(value)
+
+    // If value contains comma, quote, or newline, wrap in quotes and escape existing quotes
+    if (stringValue.includes(',') || stringValue.includes('"') || stringValue.includes('\n')) {
+      return `"${stringValue.replace(/"/g, '""')}"`
+    }
+
+    return stringValue
+  }
+
+  /**
    * Helper to get column value by key instead of index
    * Useful for accessing column values in validation rules
    * @param rowData - The row data array
@@ -505,6 +580,8 @@ export const useSpreadsheetValidation = (
     hasErrors,
     getTotalErrorRows,
     getData,
+    getDataAsObjects,
+    exportToCSV,
     getColumnValue,
   }
 }
