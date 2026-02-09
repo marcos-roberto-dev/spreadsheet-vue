@@ -151,6 +151,22 @@ const handleExport = () => {
   spreadsheetRef.value.exportToCSV('data-export.csv');
 };
 
+const handleSendToBackend = () => {
+  if (!spreadsheetRef.value) return;
+
+  // Get CSV string without downloading
+  const csvString = spreadsheetRef.value.exportToCSV('data.csv', true, false);
+
+  console.log('CSV string for backend:', csvString);
+
+  // Example: Send to backend
+  // fetch('/api/upload-csv', {
+  //   method: 'POST',
+  //   headers: { 'Content-Type': 'text/csv' },
+  //   body: csvString
+  // })
+};
+
 // ==================== I18N DICTIONARY (OPTIONAL) ====================
 // Configure jspreadsheet translations for Portuguese
 const i18nDictionary: Record<string, string> = {

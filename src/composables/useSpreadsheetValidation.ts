@@ -502,14 +502,21 @@ export const useSpreadsheetValidation = (
   }
 
   /**
-   * Exports spreadsheet data as CSV file
+   * Exports spreadsheet data as CSV file or returns CSV string
    * @param filename - Name of the file to download (default: 'export.csv')
    * @param includeHeaders - Whether to include column headers as first row (default: true)
+   * @param download - Whether to download the file or return the CSV string (default: true)
+   * @returns CSV string if download=false, void otherwise
    * @example
    * exportToCSV('data.csv') // Downloads file with headers
    * exportToCSV('data.csv', false) // Downloads file without headers
+   * const csvString = exportToCSV('data.csv', true, false) // Returns CSV string for backend
    */
-  const exportToCSV = (filename: string = 'export.csv', includeHeaders: boolean = true): void => {
+  const exportToCSV = (
+    filename: string = 'export.csv',
+    includeHeaders: boolean = true,
+    download: boolean = true,
+  ): string | void => {
     const data = getData()
 
     // Build CSV content
@@ -528,6 +535,11 @@ export const useSpreadsheetValidation = (
     })
 
     const csvContent = rows.join('\n')
+
+    // Return CSV string if download=false
+    if (!download) {
+      return csvContent
+    }
 
     // Create blob and download
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
